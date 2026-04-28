@@ -3,8 +3,8 @@ require 'io/console'
 
 # Load data from the CSV
 data = []
-CSV.foreach("filesys.csv", headers: true) do |row|
-  data << { directory: row['Directory'], description: row['Description'] }
+CSV.foreach(ARGV[0], headers: true) do |row|
+  data << { prompt: row['prompt'], answer: row['answer'] }
 end
 
 score = 0
@@ -23,17 +23,17 @@ while asked_indices.length < total_questions
   # 50% chance to show the correct pair, 50% to show a mismatch
   is_correct_pair = [true, false].sample
   
-  current_dir = data[idx][:directory]
+  current_dir = data[idx][:prompt]
   if is_correct_pair
-    current_desc = data[idx][:description]
+    current_desc = data[idx][:answer]
   else
     # Pick a random description from a different entry
     wrong_idx = (0...total_questions).to_a.reject { |i| i == idx }.sample
-    current_desc = data[wrong_idx][:description]
+    current_desc = data[wrong_idx][:answer]
   end
 
-  puts "\n[#{asked_indices.length + 1}/#{total_questions}] Concept: #{current_dir}"
-  puts "Description: #{current_desc}"
+  puts "\n[#{asked_indices.length + 1}/#{total_questions}] Prompt: #{current_dir}"
+  puts "Answer: #{current_desc}"
   print "True or False? (t/f): "
 
   # Read a single character from stdin
@@ -55,5 +55,5 @@ while asked_indices.length < total_questions
 end
 
 puts "\n-----------------------------"
-puts "Quiz Complete! Mastered all #{total_questions} concepts."
+puts "Quiz Complete! Mastered all #{total_questions} prompts."
 puts "Final Score: #{score}"

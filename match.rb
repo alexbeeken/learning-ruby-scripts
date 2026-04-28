@@ -5,14 +5,14 @@ GRAY = "\e[90m"
 RESET = "\e[0m"
 
 # 1. Load data from the CSV
-unless File.exist?("filesys.csv")
+unless File.exist?(ARGV[0])
   puts "Error: filesys.csv not found."
   exit
 end
 
 all_data = []
-CSV.foreach("filesys.csv", headers: true) do |row|
-  all_data << { concept: row['Directory'], description: row['Description'] }
+CSV.foreach(ARGV[0], headers: true) do |row|
+  all_data << { prompt: row['prompt'], answer: row['answer'] }
 end
 
 all_data.shuffle!
@@ -28,12 +28,12 @@ chunks.each_with_index do |current_chunk, chunk_index|
   matched_concepts = []
   matched_descriptions = []
   
-  current_chunk.map { |d| d[:concept] }.shuffle.each_with_index { |c, i| concepts[i + 1] = c }
-  current_chunk.map { |d| d[:description] }.shuffle.each_with_index { |desc, i| descriptions[('a'.ord + i).chr] = desc }
+  current_chunk.map { |d| d[:prompt] }.shuffle.each_with_index { |c, i| concepts[i + 1] = c }
+  current_chunk.map { |d| d[:answer] }.shuffle.each_with_index { |desc, i| descriptions[('a'.ord + i).chr] = desc }
 
   while matched_concepts.length < concepts.length
     puts "\n[STAGE #{chunk_index + 1}/#{chunks.length}]"
-    puts "CONCEPTS:".ljust(25) + "DESCRIPTIONS:"
+    puts "PROMPTS:".ljust(25) + "ANSWERS:"
 
     c_keys = concepts.keys.sort
     d_keys = descriptions.keys.sort
@@ -62,7 +62,7 @@ chunks.each_with_index do |current_chunk, chunk_index|
     end
 
     print "\nMatch: "
-    input = gets.chomp.downcase
+    input = $stdin.gets.chomp.downcase
     exit if input == 'q'
 
     num_match = input.scan(/\d+/).first&.to_i
@@ -74,9 +74,9 @@ chunks.each_with_index do |current_chunk, chunk_index|
       else
         selected_concept = concepts[num_match]
         selected_desc = descriptions[let_match]
-        actual_entry = current_chunk.find { |d| d[:concept] == selected_concept }
+        actual_entry = current_chunk.find { |d| d[:prompt] == selected_concept }
         
-        if actual_entry[:description] == selected_desc
+        if actual_entry[:answer] == selected_desc
           puts "\n✅ CORRECT!"
           matched_concepts << num_match
           matched_descriptions << let_match
@@ -91,7 +91,7 @@ chunks.each_with_index do |current_chunk, chunk_index|
   end
 
   puts "\n🌟 STAGE COMPLETE!"
-  gets unless chunk_index == chunks.length - 1
+  $stdin.gets unless chunk_index == chunks.length - 1
 end
 
 puts "\n🏆 Done! You've mastered the Linux Filesystem Hierarchy."
